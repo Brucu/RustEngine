@@ -1,50 +1,34 @@
-use winit::{
-    application::ApplicationHandler,
-    event::WindowEvent,
-    event_loop::{ActiveEventLoop, EventLoop},
-    window::{Window, WindowId}
-};
-
-// App trzyma stan aplikacji. Na razie tylko okno.
-// Option <> bo na starcie przed resumed okno jeszcze nie istnieje
-
-#[derive(Default)]
-struct App {
-    window: Option<Window>,
-}
-
-// To jest interfejs, który winit wymaga żeby zaimplementować
-// Winit sam woła te metody, kiedy coś sie dzieje
-
-impl ApplicationHandler for App {
-    // Wołane raz na starcie - tu tworzy się okno
-    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        let attrs = Window::default_attributes().with_title("Mój Silnik 2D");
-        self.window = Some(event_loop.create_window(attrs).unwrap());
-    }
-
-    // Wołanie za każdym razem jak coś sie dzieje z oknem
-    // (Kliknięcie x, zmiana rozmiaru, ruch myszy, itd.)
-
-    fn window_event(
-        &mut self,
-        event_loop: &ActiveEventLoop,
-        _window_id: WindowId,
-        event: WindowEvent,
-    )
-    {
-        match event {
-            WindowEvent::CloseRequested => {
-                println!("Zamykam okno...");
-                event_loop.exit();
-            }
-            _=> {}
-        }
-    }
-}
+use rand::{RngExt};
+use std::io;
+use std::cmp::Ordering;
 
 fn main() {
-    let event_loop = EventLoop::new().unwrap();
-    let mut app = App::default();
-    event_loop.run_app(&mut app).unwrap();
+    println!("Guess the number!");
+
+    let secret_number: u32 = rand::rng().random_range(1..=100);
+    println!("The secret number is: {}", secret_number);
+    let mut tries: u32 = 0;
+
+    loop {
+        println!("Input you guess:");
+        let mut guess: String = String::new();
+
+        io::stdin()
+            .read_line(&mut guess)
+            .expect("Failed to read line");
+
+        let guess: u32 = guess.trim().parse().expect("Please type a number!");
+        println!("You guessed: {}", guess);
+        tries+=1;
+
+        match guess.cmp(&secret_number) {
+            Ordering::Less => println!("Too small!"),
+            Ordering::Greater => println!("Too big!"),
+            Ordering::Equal => {
+                println!("You guessed correctly!");
+                println!("You guessed in: {} tries", tries);
+                break;
+            }
+        }
+    }
 }
